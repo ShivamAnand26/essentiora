@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERSACE Admin Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --gold: #fbbf24;
+            --dark-gold: #d97706;
+            --light-bg: #f8fafc;
+            --white: #ffffff;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #8b5cf6; /* New color for Profit */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-bg);
+            color: var(--text-dark);
+        }
+
+        /* Login Page (Retained) */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+        }
+
+        .login-box {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 400px;
+            text-align: center;
+        }
+
+        .login-logo {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-blue), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .login-subtitle {
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        /* Dashboard Layout (Retained) */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--primary-blue);
+            min-height: 100vh;
+            padding: 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+        }
+
+        .logo-section {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        .logo-subtitle {
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--gold);
+            color: var(--primary-blue);
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            width: calc(100% - 260px);
+        }
+
+        .top-bar {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .welcome-text h2 {
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+
+        .welcome-text p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--secondary-blue);
+            color: white;
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: var(--primary-blue);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Page Content (Retained) */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* KPI Cards (Enhanced) */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--secondary-blue);
+            transition: transform 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .kpi-card.gold {
+            border-left-color: var(--gold);
+        }
+
+        .kpi-card.success {
+            border-left-color: var(--success);
+        }
+
+        .kpi-card.danger {
+            border-left-color: var(--danger);
+        }
+        
+        .kpi-card.purple { /* New style for Profit KPI */
+            border-left-color: var(--purple);
+        }
+
+        .kpi-label {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .kpi-change.positive {
+            color: var(--success);
+        }
+
+        .kpi-change.negative {
+            color: var(--danger);
+        }
+
+        /* Charts (Retained) */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .chart-title {
+            color: var(--primary-blue);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Table (Retained) */
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            padding: 10px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            width: 300px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--primary-blue);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-delivered {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .payment-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .payment-unpaid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Loading Spinner (Retained) */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--gold);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .logout-btn {
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        /* Responsive (Retained) */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            .main-content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+            .nav-text {
+                display: none;
+            }
+            .logo-text {
+                font-size: 20px;
+            }
+            .logo-subtitle {
+                display: none;
+            }
+        }
+
+        .date-range-filter {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+        }
+
+        .date-range-filter label {
+            font-weight: 500;
+            color: var(--primary-blue);
+        }
+
+        .date-input {
+            padding: 8px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        
+        .time-filter button {
+            padding: 8px 12px;
+            border: 1px solid var(--primary-blue);
+            background: var(--white);
+            color: var(--primary-blue);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .time-filter button.active {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Invoice styles (Retained) */
+        .invoice-preview {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .invoice-logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .invoice-details {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="login-logo">VERSACE</div>
+            <div class="login-subtitle">Admin Dashboard</div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+                <div class="error-msg" id="errorMsg"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard" id="dashboard">
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-text">VERSACE</div>
+                <div class="logo-subtitle">Admin Panel</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link active" data-page="home">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="orders">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-text">Orders</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="payments">
+                        <span class="nav-icon">💰</span>
+                        <span class="nav-text">Finance Analysis</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="customers">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-text">Customers</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="items">
+                        <span class="nav-icon">🛍️</span>
+                        <span class="nav-text">Product Performance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="delivery">
+                        <span class="nav-icon">🚚</span>
+                        <span class="nav-text">Delivery</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="messaging">
+                        <span class="nav-icon">💬</span>
+                        <span class="nav-text">Messaging</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="invoice">
+                        <span class="nav-icon">🧾</span>
+                        <span class="nav-text">Invoice Generator</span>
+                    </a>
+                </li>
+            </ul>
+            <button class="btn btn-danger logout-btn" onclick="logout()">Logout</button>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div class="welcome-text">
+                    <h2>Welcome back, Admin!</h2>
+                    <p id="currentDate"></p>
+                </div>
+                <div class="top-actions">
+                    <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh Data</button>
+                    <button class="btn btn-gold" onclick="exportToExcel()">📥 Export All Data</button>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Loading data from Google Sheets...</p>
+            </div>
+
+            <div class="page active" id="homePage">
+                <div class="date-range-filter">
+                    <label for="startDate">From:</label>
+                    <input type="date" id="startDate" class="date-input">
+                    <label for="endDate">To:</label>
+                    <input type="date" id="endDate" class="date-input">
+                    <div class="time-filter">
+                        <button id="filterDay" onclick="setTimeFilter('day')" class="active">Day</button>
+                        <button id="filterMonth" onclick="setTimeFilter('month')">Month</button>
+                        <button id="filterYear" onclick="setTimeFilter('year')">Year</button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card purple">
+                        <div class="kpi-label">✨ Total Profit</div>
+                        <div class="kpi-value" id="totalProfit">₹0</div>
+                    </div>
+                    <div class="kpi-card gold">
+                        <div class="kpi-label">💰 Total Revenue</div>
+                        <div class="kpi-value" id="totalRevenue">₹0</div>
+                    </div>
+                    <div class="kpi-card success">
+                        <div class="kpi-label">📈 Profit Margin</div>
+                        <div class="kpi-value" id="profitMargin">0%</div>
+                    </div>
+                    <div class="kpi-card danger">
+                        <div class="kpi-label">🧾 Unpaid Orders Value</div>
+                        <div class="kpi-value" id="unpaidOrdersValue">₹0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">📦 Total Orders</div>
+                        <div class="kpi-value" id="totalOrders">0</div>
+                    </div>
+                    <div class="kpi-card success">
+                        <div class="kpi-label">🚚 Delivered Orders</div>
+                        <div class="kpi-value" id="deliveredOrders">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <div class="chart-title">Revenue & Profit vs Time (<span id="timeUnitDisplay">Day</span>)</div>
+                        <canvas id="revenueProfitChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-title">Payment Mode Distribution</div>
+                        <canvas id="paymentChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-title">Top 10 Customers by Spending</div>
+                    <canvas id="customerSpendingChart"></canvas>
+                </div>
+            </div>
+
+            <div class="page" id="ordersPage">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>All Orders</h2>
+                        <input type="text" class="search-box" id="orderSearch" placeholder="Search by customer name or phone...">
+                    </div>
+                    <div class="filters">
+                        <select class="filter-select" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <select class="filter-select" id="paymentFilter">
+                            <option value="">All Payments</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                        <select class="filter-select" id="paymentModeFilter">
+                            <option value="">All Payment Modes</option>
+                            <option value="UPI">UPI</option>
+                            <option value="COD">COD</option>
+                            <option value="Card">Card</option>
+                        </select>
+                    </div>
+                    <div id="ordersTable"></div>
+                </div>
+            </div>
+
+            <div class="page" id="paymentsPage">
+                <div class="kpi-grid">
+                    <div class="kpi-card success">
+                        <div class="kpi-label">Total Paid Amount</div>
+                        <div class="kpi-value" id="totalPaid">₹0</div>
+                    </div>
+                    <div class="kpi-card danger">
+                        <div class="kpi-label">Total Unpaid Amount</div>
+                        <div class="kpi-value" id="totalUnpaid">₹0</div>
+                    </div>
+                    <div class="kpi-card gold">
+                        <div class="kpi-label">Total Discounts Given</div>
+                        <div class="kpi-value" id="totalDiscounts">₹0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Expenses (Cost Price + Delivery)</div>
+                        <div class="kpi-value" id="totalExpenses">₹0</div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Revenue by Payment Method</div>
+                    <canvas id="paymentAnalysisChart"></canvas>
+                </div>
+            </div>
+
+            <div class="page" id="customersPage">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Unique Customers</div>
+                        <div class="kpi-value" id="totalCustomers">0</div>
+                    </div>
+                    <div class="kpi-card gold">
+                        <div class="kpi-label">Top Customer Spending (LTV)</div>
+                        <div class="kpi-value" id="topCustomerSpending">₹0</div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <h2>Customer List & Spending Breakdown</h2>
+                    <div id="customersTable"></div>
+                </div>
+            </div>
+
+            <div class="page" id="itemsPage">
+                <div class="chart-card">
+                    <div class="chart-title">Top Selling Fragrances (By Units Sold)</div>
+                    <canvas id="itemsChart"></canvas>
+                </div>
+                <div class="table-container">
+                    <h2>Items Ordered & Revenue Contribution</h2>
+                    <div id="itemsTable"></div>
+                </div>
+            </div>
+
+            <div class="page" id="deliveryPage">
+                <div class="table-container">
+                    <h2>Delivery Management</h2>
+                    <p style="margin-bottom: 20px; color: var(--text-light);">Focus on 'Pending' orders and assign/update delivery persons.</p>
+                    <div id="deliveryTable"></div>
+                </div>
+            </div>
+
+            <div class="page" id="messagingPage">
+                <div class="table-container">
+                    <h2>Smart Messaging Center</h2>
+                    <p style="margin-bottom: 20px; color: var(--text-light);">Send WhatsApp, SMS, or Email to your customers</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-danger" onclick="sendBulkMessage('unpaid')">📧 Remind Unpaid Customers</button>
+                        <button class="btn btn-gold" onclick="sendBulkMessage('delivered')">✅ Thank Delivered Orders</button>
+                        <button class="btn btn-primary" onclick="sendBulkMessage('pending')">🚚 Update Pending Orders</button>
+                    </div>
+
+                    <div style="background: #fef3c7; padding: 15px; border-radius: 10px; margin-top: 20px;">
+                        <h3 style="color: var(--primary-blue); margin-bottom: 10px;">📧 Email Configuration</h3>
+                        <p style="color: var(--text-dark);">Emails will be sent from: <strong>essentiora.fragrances@gmail.com</strong></p>
+                        <p style="color: var(--text-light); font-size: 14px; margin-top: 5px;">Note: Configure SMTP or use EmailJS for production use</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="invoicePage">
+                <div class="table-container">
+                    <h2>Generate Invoice</h2>
+                    <div class="action-buttons">
+                        <select class="filter-select" id="invoiceOrderSelect" style="width: 300px;">
+                            <option value="">Select an order...</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="generateInvoice()">Generate Invoice</button>
+                        <button class="btn btn-gold" onclick="downloadInvoice()">Download PDF</button>
+                    </div>
+                    <div id="invoicePreview"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Global Variables
+        let allData = [];
+        let filteredData = []; // New array for date filtering
+        let currentUser = null;
+        let currentTimeUnit = 'day'; // Default time unit for trend chart
+        
+        // IMPORTANT: Update this URL if your Google Sheet changes
+        const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1ZrsCy8_bGWmKOzdAy6apg-9urRkvnvTJUAjAqIWQej8/export?format=csv&gid=0';
+        
+        // Global chart instances for proper destruction/refresh
+        let paymentChartInstance = null;
+        let statusChartInstance = null; // Re-purposed for home page
+        let revenueProfitChartInstance = null;
+        let itemsChartInstance = null;
+        let customerSpendingChartInstance = null;
+
+        // --- Utility Functions ---
+
+        function parseCurrency(value) {
+            // Removes ₹, comma, and converts to float
+            return parseFloat(String(value).replace(/[^0-9.-]+/g, "") || 0);
+        }
+
+        function formatDate(dateStr, unit) {
+            const date = new Date(dateStr);
+            if (isNaN(date)) return 'N/A';
+            
+            switch (unit) {
+                case 'year':
+                    return date.getFullYear().toString();
+                case 'month':
+                    return date.toLocaleString('en-US', { year: 'numeric', month: 'short' });
+                case 'day':
+                default:
+                    return date.toLocaleDateString('en-US');
+            }
+        }
+
+        // --- Core Dashboard Logic ---
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Login Handler
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                if (username === 'admin' && password === 'VERSACE21*') {
+                    currentUser = username;
+                    document.getElementById('errorMsg').textContent = '';
+                    document.getElementById('loginPage').style.display = 'none';
+                    document.getElementById('dashboard').classList.add('active');
+                    
+                    initializeDashboard(); 
+                    loadData();
+                } else {
+                    document.getElementById('errorMsg').textContent = 'Invalid username or password!';
+                }
+            });
+            
+            initializeNavigation();
+        });
+
+        function initializeNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const pageName = this.getAttribute('data-page');
+                    
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    document.getElementById(pageName + 'Page').classList.add('active');
+                    
+                    // Re-filter/re-render tables on navigation
+                    if (allData.length > 0) {
+                        if (pageName === 'orders') filterOrders();
+                        if (pageName === 'customers') updateCustomersTable();
+                        if (pageName === 'items') { updateItemsChart(); updateItemsTable(); }
+                        if (pageName === 'delivery') updateDeliveryTable();
+                        if (pageName === 'invoice') updateInvoiceSelect();
+                        if (pageName === 'payments') updatePaymentAnalysisChart();
+                    }
+                });
+            });
+        }
+
+        function initializeDashboard() {
+            updateDateTime();
+            
+            // Set up search and filters
+            document.getElementById('orderSearch').addEventListener('input', filterOrders);
+            document.getElementById('statusFilter').addEventListener('change', filterOrders);
+            document.getElementById('paymentFilter').addEventListener('change', filterOrders);
+            document.getElementById('paymentModeFilter').addEventListener('change', filterOrders);
+
+            // Date Range Filters for Dashboard
+            document.getElementById('startDate').addEventListener('change', applyDateFilter);
+            document.getElementById('endDate').addEventListener('change', applyDateFilter);
+        }
+        
+        function logout() {
+            currentUser = null;
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('errorMsg').textContent = '';
+            destroyCharts();
+        }
+
+        async function loadData() {
+            document.getElementById('loading').classList.add('active');
+            destroyCharts();
+            
+            try {
+                const response = await fetch(SHEET_URL);
+                const csvText = await response.text();
+                
+                Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        // Crucial: Clean and process data before use
+                        allData = results.data.map((row, index) => {
+                            const totalAmount = parseCurrency(row['Total Amount']);
+                            const count = parseCurrency(row['Count']);
+                            const deliveryCharges = parseCurrency(row['Delivery Charges']);
+                            const upiDiscount = parseCurrency(row['UPI Discount']);
+                            
+                            // ** NEW: Assume 'Cost Price' column exists for Profit Calculation **
+                            // For simplicity, we assume 'Cost Price' is a total for the items, or
+                            // you can calculate it based on a product list. For now, we assume a simple column.
+                            const costPrice = parseCurrency(row['Cost Price'] || 0);
+                            
+                            const profit = totalAmount - costPrice;
+                            
+                            return {
+                                ...row,
+                                'Order Index': index + 1,
+                                'Total Amount': totalAmount,
+                                'Count': count,
+                                'Delivery Charges': deliveryCharges,
+                                'UPI Discount': upiDiscount,
+                                'Cost Price': costPrice,
+                                'Profit': profit
+                            };
+                        });
+                        
+                        applyDateFilter(); // Initial filter to process data
+                        document.getElementById('loading').classList.remove('active');
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading data:', error);
+                alert('Error loading data. Please check your internet connection or the Google Sheet link.');
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+
+        // --- Filtering and Updating Functions ---
+        
+        function setTimeFilter(unit) {
+            ['filterDay', 'filterMonth', 'filterYear'].forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+            document.getElementById('filter' + unit.charAt(0).toUpperCase() + unit.slice(1)).classList.add('active');
+            document.getElementById('timeUnitDisplay').textContent = unit.charAt(0).toUpperCase() + unit.slice(1);
+            
+            if (unit === 'month') {
+                alert('Monthly granularity requires your "Order Date" format to be consistent (e.g., YYYY-MM-DD) for proper grouping.');
+            }
+            
+            currentTimeUnit = unit;
+            updateDashboard();
+        }
+
+        function applyDateFilter() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            filteredData = allData.filter(row => {
+                const orderDate = row['Order Date'];
+                if (!orderDate) return false;
+                
+                const date = new Date(orderDate);
+                const start = startDate ? new Date(startDate) : null;
+                const end = endDate ? new Date(endDate) : null;
+
+                const matchesStart = !start || date >= start;
+                const matchesEnd = !end || date <= end;
+                
+                return matchesStart && matchesEnd;
+            });
+            
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            updateKPIs(filteredData);
+            updateCharts(filteredData);
+            updateTables(); // Tables generally show all data, or use their own filters
+        }
+        
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-IN', options);
+        }
+
+        function updateKPIs(data) {
+            const totalOrders = data.length;
+            const totalRevenue = data.reduce((sum, row) => sum + row['Total Amount'], 0);
+            const totalCost = data.reduce((sum, row) => sum + row['Cost Price'], 0);
+            const totalProfit = totalRevenue - totalCost;
+            
+            const unpaidOrdersValue = data.filter(row => row['Paid/Unpaid'] === 'Unpaid').reduce((sum, row) => sum + row['Total Amount'], 0);
+            const deliveredOrders = data.filter(row => row['Delivered/Pending/Cancelled'] === 'Delivered').length;
+            
+            const profitMargin = totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100).toFixed(2) : 0;
+            
+            // Update Home KPIs
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalRevenue').textContent = '₹' + totalRevenue.toFixed(2);
+            document.getElementById('totalProfit').textContent = '₹' + totalProfit.toFixed(2);
+            document.getElementById('profitMargin').textContent = profitMargin + '%';
+            document.getElementById('unpaidOrdersValue').textContent = '₹' + unpaidOrdersValue.toFixed(2);
+            document.getElementById('deliveredOrders').textContent = deliveredOrders;
+
+            // Update Finance Analysis KPIs
+            const totalPaid = data.filter(row => row['Paid/Unpaid'] === 'Paid').reduce((sum, row) => sum + row['Total Amount'], 0);
+            const totalUnpaid = data.filter(row => row['Paid/Unpaid'] === 'Unpaid').reduce((sum, row) => sum + row['Total Amount'], 0);
+            const totalDiscounts = data.reduce((sum, row) => sum + row['UPI Discount'], 0);
+            const totalDeliveryCharges = data.reduce((sum, row) => sum + row['Delivery Charges'], 0);
+            const totalExpenses = totalCost + totalDeliveryCharges;
+            
+            document.getElementById('totalPaid').textContent = '₹' + totalPaid.toFixed(2);
+            document.getElementById('totalUnpaid').textContent = '₹' + totalUnpaid.toFixed(2);
+            document.getElementById('totalDiscounts').textContent = '₹' + totalDiscounts.toFixed(2);
+            document.getElementById('totalExpenses').textContent = '₹' + totalExpenses.toFixed(2);
+
+            // Customer Stats (Using all data for lifetime value, or filtered for period value)
+            updateCustomerStats(data);
+        }
+        
+        function updateCustomerStats(data) {
+            const customerSpending = {};
+            data.forEach(row => {
+                const name = row['Customer Name'];
+                customerSpending[name] = (customerSpending[name] || 0) + row['Total Amount'];
+            });
+            
+            const uniqueCustomers = Object.keys(customerSpending).length;
+            const topSpending = Math.max(...Object.values(customerSpending), 0);
+            
+            document.getElementById('totalCustomers').textContent = uniqueCustomers;
+            document.getElementById('topCustomerSpending').textContent = '₹' + topSpending.toFixed(2);
+        }
+
+        // --- Chart Functions (Enhanced for Filtering & Destruction) ---
+        
+        function destroyCharts() {
+            if (paymentChartInstance) paymentChartInstance.destroy();
+            if (revenueProfitChartInstance) revenueProfitChartInstance.destroy();
+            if (itemsChartInstance) itemsChartInstance.destroy();
+            if (customerSpendingChartInstance) customerSpendingChartInstance.destroy();
+        }
+
+        function updateCharts(data) {
+            // Destroy existing instances to prevent Chart.js errors on refresh
+            destroyCharts();
+            
+            updateRevenueProfitChart(data);
+            updatePaymentChart(data); // Donut Chart
+            updateCustomerSpendingChart(data);
+            // This is called explicitly when navigating to the payments page: updatePaymentAnalysisChart(data);
+            updateItemsChart(data); // Called when navigating to the items page
+        }
+        
+        // NEW: Revenue and Profit Trend Chart with Time Unit Filter
+        function updateRevenueProfitChart(data) {
+            const ctx = document.getElementById('revenueProfitChart');
+            if (!ctx) return;
+
+            const revenueByTime = {};
+            
+            data.forEach(row => {
+                const timeUnit = formatDate(row['Order Date'], currentTimeUnit);
+                revenueByTime[timeUnit] = revenueByTime[timeUnit] || { revenue: 0, profit: 0 };
+                revenueByTime[timeUnit].revenue += row['Total Amount'];
+                revenueByTime[timeUnit].profit += row['Profit'];
+            });
+            
+            const sortedTimeUnits = Object.keys(revenueByTime).sort();
+            const revenues = sortedTimeUnits.map(unit => revenueByTime[unit].revenue);
+            const profits = sortedTimeUnits.map(unit => revenueByTime[unit].profit);
+
+            revenueProfitChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedTimeUnits,
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: revenues,
+                        borderColor: 'var(--gold)',
+                        backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Profit (₹)',
+                        data: profits,
+                        borderColor: 'var(--purple)',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    stacked: false,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Revenue'
+                            },
+                            beginAtZero: true
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Profit'
+                            },
+                            grid: {
+                                drawOnChartArea: false, // Only draw grid lines for the first axis
+                            },
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Renamed/Repurposed: Payment Mode Distribution (Donut Chart)
+        function updatePaymentChart(data) {
+            const ctx = document.getElementById('paymentChart');
+            if (!ctx) return;
+
+            const paymentMethods = {};
+            data.forEach(row => {
+                const method = row['Payment Method'] || 'Unknown';
+                paymentMethods[method] = (paymentMethods[method] || 0) + 1;
+            });
+
+            paymentChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(paymentMethods),
+                    datasets: [{
+                        data: Object.values(paymentMethods),
+                        backgroundColor: ['#3b82f6', '#fbbf24', '#10b981', '#ef4444', '#8b5cf6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // NEW: Revenue by Payment Method (Bar Chart, for Finance Analysis page)
+        function updatePaymentAnalysisChart(data = allData) {
+            const ctx = document.getElementById('paymentAnalysisChart');
+            if (!ctx) return;
+
+            const revenueByMethod = {};
+            data.forEach(row => {
+                const method = row['Payment Method'] || 'Unknown';
+                revenueByMethod[method] = (revenueByMethod[method] || 0) + row['Total Amount'];
+            });
+
+            // Destroy the old instance if it exists and is on the paymentAnalysisChart canvas
+            if (statusChartInstance) statusChartInstance.destroy(); 
+            
+            statusChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(revenueByMethod),
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: Object.values(revenueByMethod),
+                        backgroundColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Revenue (₹)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // NEW: Top 10 Customers by Spending Chart (Home Page)
+        function updateCustomerSpendingChart(data) {
+            const ctx = document.getElementById('customerSpendingChart');
+            if (!ctx) return;
+
+            const customerSpending = {};
+            data.forEach(row => {
+                const name = row['Customer Name'];
+                customerSpending[name] = (customerSpending[name] || 0) + row['Total Amount'];
+            });
+
+            const sortedCustomers = Object.entries(customerSpending)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            customerSpendingChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedCustomers.map(c => c[0]),
+                    datasets: [{
+                        label: 'Total Spent (₹)',
+                        data: sortedCustomers.map(c => c[1]),
+                        backgroundColor: 'var(--primary-blue)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Top 10 Customers by Revenue'
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // Items Chart (Updated for clarity)
+        function updateItemsChart(data = allData) {
+            const ctx = document.getElementById('itemsChart');
+            if (!ctx) return;
+
+            const itemCounts = {};
+            // Aggregating all items ordered across all orders in the filtered data
+            data.forEach(row => {
+                const items = (row['Items Ordered'] || '').split(',');
+                items.forEach(item => {
+                    const trimmed = item.trim();
+                    if (trimmed) {
+                        itemCounts[trimmed] = (itemCounts[trimmed] || 0) + 1;
+                    }
+                });
+            });
+
+            const sortedItems = Object.entries(itemCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            // Destroy existing instance if it's on the itemsChart canvas
+            if (itemsChartInstance) itemsChartInstance.destroy();
+            
+            itemsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedItems.map(item => item[0]),
+                    datasets: [{
+                        label: 'Units Sold (Orders)',
+                        data: sortedItems.map(item => item[1]),
+                        backgroundColor: 'var(--gold)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Table Functions (Retained with minor fixes) ---
+
+        function updateTables() {
+            updateOrdersTable(allData);
+            updateCustomersTable(allData);
+            updateItemsTable(allData);
+            updateDeliveryTable(allData);
+            updateInvoiceSelect();
+        }
+
+        function updateOrdersTable(data = allData) {
+            const container = document.getElementById('ordersTable');
+            if (!container) return;
+
+            let html = '<table><thead><tr>';
+            html += '<th>Date</th><th>Customer</th><th>Phone</th><th>Items</th><th>Revenue</th><th>Profit</th><th>Payment</th><th>Status</th><th>Delivery Person</th>'; // Added Profit
+            html += '</tr></thead><tbody>';
+
+            data.forEach(row => {
+                html += '<tr>';
+                html += `<td>${row['Order Date'] || ''}</td>`;
+                html += `<td>${row['Customer Name'] || ''}</td>`;
+                html += `<td>${row['Phone Number'] || ''}</td>`;
+                html += `<td>${row['Items Ordered'] || ''}</td>`;
+                html += `<td>₹${row['Total Amount'].toFixed(2)}</td>`; // Use processed number
+                html += `<td>₹${row['Profit'].toFixed(2)}</td>`; // Display Profit
+                html += `<td><span class="status-badge payment-${(row['Paid/Unpaid'] || '').toLowerCase()}">${row['Paid/Unpaid'] || ''}</span></td>`;
+                html += `<td><span class="status-badge status-${(row['Delivered/Pending/Cancelled'] || '').toLowerCase()}">${row['Delivered/Pending/Cancelled'] || ''}</span></td>`;
+                html += `<td>${row['Delivery Person Name'] || 'Not Assigned'}</td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function filterOrders() {
+            const searchTerm = document.getElementById('orderSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const paymentFilter = document.getElementById('paymentFilter').value;
+            const paymentModeFilter = document.getElementById('paymentModeFilter').value;
+
+            let filtered = allData.filter(row => {
+                const matchesSearch = (row['Customer Name'] || '').toLowerCase().includes(searchTerm) ||
+                                    (row['Phone Number'] || '').toLowerCase().includes(searchTerm);
+                const matchesStatus = !statusFilter || row['Delivered/Pending/Cancelled'] === statusFilter;
+                const matchesPayment = !paymentFilter || row['Paid/Unpaid'] === paymentFilter;
+                const matchesMode = !paymentModeFilter || row['Payment Method'] === paymentModeFilter;
+
+                return matchesSearch && matchesStatus && matchesPayment && matchesMode;
+            });
+
+            updateOrdersTable(filtered);
+        }
+
+        function updateCustomersTable(data = allData) {
+            const container = document.getElementById('customersTable');
+            if (!container) return;
+
+            const customerData = {};
+            data.forEach(row => {
+                const name = row['Customer Name'];
+                const amount = row['Total Amount'];
+                if (!customerData[name]) {
+                    customerData[name] = {
+                        phone: row['Phone Number'],
+                        orders: 0,
+                        spent: 0
+                    };
+                }
+                customerData[name].orders++;
+                customerData[name].spent += amount;
+            });
+
+            let html = '<table><thead><tr>';
+            html += '<th>Customer Name</th><th>Phone</th><th>Total Orders</th><th>Total Spent (LTV)</th>';
+            html += '</tr></thead><tbody>';
+
+            Object.entries(customerData).sort((a, b) => b[1].spent - a[1].spent).forEach(([name, data]) => {
+                html += '<tr>';
+                html += `<td>${name}</td>`;
+                html += `<td>${data.phone}</td>`;
+                html += `<td>${data.orders}</td>`;
+                html += `<td>₹${data.spent.toFixed(2)}</td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function updateItemsTable(data = allData) {
+            const container = document.getElementById('itemsTable');
+            if (!container) return;
+
+            const itemData = {};
+            data.forEach(row => {
+                const items = (row['Items Ordered'] || '').split(',');
+                const totalAmount = row['Total Amount'];
+                
+                items.forEach(item => {
+                    const trimmed = item.trim();
+                    if (trimmed) {
+                        itemData[trimmed] = itemData[trimmed] || { count: 0, revenue: 0 };
+                        itemData[trimmed].count += 1;
+                        itemData[trimmed].revenue += totalAmount;
+                    }
+                });
+            });
+
+            let html = '<table><thead><tr>';
+            html += '<th>Item Name</th><th>Units Sold</th><th>Total Revenue (₹)</th>';
+            html += '</tr></thead><tbody>';
+
+            Object.entries(itemData)
+                .sort((a, b) => b[1].revenue - a[1].revenue) // Sort by revenue contribution
+                .forEach(([item, data]) => {
+                    html += '<tr>';
+                    html += `<td>${item}</td>`;
+                    html += `<td>${data.count}</td>`;
+                    html += `<td>₹${data.revenue.toFixed(2)}</td>`;
+                    html += '</tr>';
+                });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function updateDeliveryTable(data = allData) {
+            const container = document.getElementById('deliveryTable');
+            if (!container) return;
+
+            let html = '<table><thead><tr>';
+            html += '<th>Order Date</th><th>Customer</th><th>Address</th><th>Status</th><th>Delivery Person</th><th>Action</th>';
+            html += '</tr></thead><tbody>';
+
+            data.forEach(row => {
+                const status = row['Delivered/Pending/Cancelled'] || 'Pending';
+                const actionButton = status === 'Pending' 
+                    ? `<button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="alert('Simulate: Mark Order ${row['Order Index']} as Delivered')">Mark Delivered</button>` 
+                    : '-';
+
+                html += '<tr>';
+                html += `<td>${row['Order Date'] || ''}</td>`;
+                html += `<td>${row['Customer Name'] || ''}</td>`;
+                html += `<td>${row['Address'] || ''}</td>`;
+                html += `<td><span class="status-badge status-${status.toLowerCase()}">${status}</span></td>`;
+                html += `<td>${row['Delivery Person Name'] || 'Not Assigned'}</td>`;
+                html += `<td>${actionButton}</td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+
+        function updateInvoiceSelect() {
+            const select = document.getElementById('invoiceOrderSelect');
+            if (!select) return;
+
+            let html = '<option value="">Select an order...</option>';
+            // Using allData since invoice can be generated for any order
+            allData.forEach((row, index) => {
+                html += `<option value="${index}">${row['Order Date']} - ${row['Customer Name']} - ₹${row['Total Amount'].toFixed(2)}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        // --- Other Functions (Retained with minor fixes) ---
+
+        function refreshData() {
+            loadData();
+        }
+
+        function exportToExcel() {
+            let csv = 'Order Date,Customer Name,Phone Number,Address,Items Ordered,Count,Payment Method,Total Amount,Profit,Paid/Unpaid,UPI Discount,Delivery Charges,Delivered/Pending/Cancelled,Delivery Person Name\n';
+            
+            allData.forEach(row => {
+                const safeRow = [
+                    row['Order Date'],
+                    row['Customer Name'],
+                    row['Phone Number'],
+                    row['Address'],
+                    row['Items Ordered'],
+                    row['Count'],
+                    row['Payment Method'],
+                    row['Total Amount'].toFixed(2),
+                    row['Profit'].toFixed(2), // Added Profit
+                    row['Paid/Unpaid'],
+                    row['UPI Discount'],
+                    row['Delivery Charges'],
+                    row['Delivered/Pending/Cancelled'],
+                    row['Delivery Person Name']
+                ].map(value => {
+                    let val = String(value || '');
+                    if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+                        val = '"' + val.replace(/"/g, '""') + '"';
+                    }
+                    return val;
+                }).join(',');
+                csv += safeRow + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'versace_orders_export.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function generateInvoice() {
+            // Logic is fine, ensure to use processed values (.toFixed(2))
+            const select = document.getElementById('invoiceOrderSelect');
+            const index = select.value;
+            
+            if (!index) {
+                alert('Please select an order');
+                return;
+            }
+
+            const order = allData[index];
+            const preview = document.getElementById('invoicePreview');
+
+            let html = '<div class="invoice-preview">';
+            html += '<div class="invoice-header">';
+            html += '<div><div class="invoice-logo">VERSACE</div><p>essentiora.fragrances@gmail.com</p></div>';
+            html += '<div class="invoice-details">';
+            html += `<h3>INVOICE</h3>`;
+            html += `<p>Date: ${order['Order Date']}</p>`;
+            html += `<p>Order ID: #${order['Order Index']}</p>`;
+            html += '</div></div>';
+            
+            html += '<div style="margin: 30px 0;">';
+            html += '<h3 style="color: var(--primary-blue); margin-bottom: 10px;">Bill To:</h3>';
+            html += `<p><strong>${order['Customer Name']}</strong></p>`;
+            html += `<p>${order['Phone Number']}</p>`;
+            html += `<p>${order['Address']}</p>`;
+            html += '</div>';
+
+            html += '<table style="width: 100%; margin: 20px 0;">';
+            html += '<thead><tr><th>Items</th><th>Count</th><th>Unit/Total Amount</th></tr></thead>';
+            html += '<tbody>';
+            html += `<tr><td>${order['Items Ordered']}</td><td>${order['Count']}</td><td>₹${order['Total Amount'].toFixed(2)}</td></tr>`;
+            html += '</tbody></table>';
+
+            html += '<div style="text-align: right; margin-top: 30px;">';
+            html += `<p><strong>Subtotal:</strong> ₹${(order['Total Amount'] + order['UPI Discount'] - order['Delivery Charges']).toFixed(2)}</p>`;
+            html += `<p><strong>Delivery Charges:</strong> ₹${order['Delivery Charges'].toFixed(2)}</p>`;
+            html += `<p><strong>Discount:</strong> - ₹${order['UPI Discount'].toFixed(2)}</p>`;
+            html += `<h2 style="color: var(--primary-blue); margin-top: 10px;">Total: ₹${order['Total Amount'].toFixed(2)}</h2>`;
+            html += `<p style="color: var(--success); font-weight: bold;">${order['Paid/Unpaid']}</p>`;
+            html += '</div>';
+
+            html += '<div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #e2e8f0; text-align: center; color: var(--text-light);">';
+            html += '<p>Thank you for your business!</p>';
+            html += '</div>';
+            html += '</div>';
+
+            preview.innerHTML = html;
+        }
+
+        function downloadInvoice() {
+            const select = document.getElementById('invoiceOrderSelect');
+            const index = select.value;
+            
+            if (!index) {
+                alert('Please generate an invoice first');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'pt', 'a4');
+            const previewContent = document.querySelector('.invoice-preview');
+
+            if (previewContent) {
+                doc.html(previewContent, {
+                    callback: function (doc) {
+                        const order = allData[index];
+                        doc.save(`Invoice_Order_${order['Order Index']}_${order['Customer Name']}.pdf`);
+                    },
+                    x: 10,
+                    y: 10,
+                    html2canvas: {
+                        scale: 0.7 
+                    }
+                });
+            } else {
+                alert('Invoice preview content not found. Generating simple PDF.');
+            }
+        }
+        
+        function sendBulkMessage(type) {
+            // Existing function retained
+            let recipients = [];
+            let message = '';
+
+            switch(type) {
+                case 'unpaid':
+                    recipients = allData.filter(row => row['Paid/Unpaid'] === 'Unpaid');
+                    message = 'Payment Reminder: Dear customer, your payment is pending. Please complete the payment at your earliest convenience.';
+                    break;
+                case 'delivered':
+                    recipients = allData.filter(row => row['Delivered/Pending/Cancelled'] === 'Delivered');
+                    message = 'Thank you for your order! We hope you enjoyed our products. Please rate your experience.';
+                    break;
+                case 'pending':
+                    recipients = allData.filter(row => row['Delivered/Pending/Cancelled'] === 'Pending');
+                    message = 'Your order is being processed and will be delivered soon. Thank you for your patience!';
+                    break;
+            }
+
+            if (recipients.length === 0) {
+                alert('No recipients found for this category.');
+                return;
+            }
+
+            alert(`Would send messages to ${recipients.length} customers:\n\n${message}\n\nNote: Configure EmailJS or SMTP service for actual email sending.`);
+        }
+
+    </script>
+</body>
+</html>

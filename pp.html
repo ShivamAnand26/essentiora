@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Essentiora | Privacy Policy</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background: #fafafa;
+            color: #222;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #111;
+            color: #fff;
+            padding: 25px 15px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+            padding: 25px;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.06);
+            margin-top: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            margin-top: 28px;
+            font-size: 22px;
+            color: #111;
+        }
+
+        p, li {
+            color: #555;
+        }
+
+        ul {
+            padding-left: 22px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #555;
+        }
+
+        /* Back to Top Button */
+        #backToTop {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #111;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            display: none;
+            border: none;
+        }
+
+        #backToTop:hover {
+            background: #333;
+        }
+
+        @media(max-width: 600px) {
+            h1 { font-size: 24px; }
+            .container { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Privacy Policy</h1>
+    <p>Last Updated: <span id="lastUpdated"></span></p>
+</header>
+
+<div class="container">
+    <p>At <strong>Essentiora</strong>, we value your privacy and are committed to protecting your personal data. This Privacy Policy explains how we collect, use, share, and safeguard your information when you visit our website or make a purchase.</p>
+
+    <h2>1. Information We Collect</h2>
+    <p>We may collect the following information:</p>
+    <ul>
+        <li><strong>Personal Information</strong>: Name, phone, email, address, fragrance preferences (optional)</li>
+        <li><strong>Payment Data</strong>: Order ID, UPI reference, transaction details (No banking passwords or UPI PIN stored)</li>
+        <li><strong>Website Data</strong>: IP, device, browser type, pages visited, cookies</li>
+    </ul>
+
+    <h2>2. How We Use Your Information</h2>
+    <ul>
+        <li>To process and deliver orders</li>
+        <li>To provide customer support</li>
+        <li>To improve our service and website experience</li>
+        <li>To send offers or updates (only if you consent)</li>
+    </ul>
+
+    <h2>3. Sharing of Information</h2>
+    <p>We do not sell or rent your personal information. We share data only with trusted partners when necessary:</p>
+    <ul>
+        <li>Payment partners (PhonePe, UPI)</li>
+        <li>Delivery & logistics partners</li>
+        <li>Customer support tools</li>
+        <li>Legal authorities if required by law</li>
+    </ul>
+
+    <h2>4. Cookies & Tracking</h2>
+    <p>We use cookies to enhance site experience. You may disable cookies from your browser settings.</p>
+
+    <h2>5. Data Security</h2>
+    <p>We use secure technologies and limited access to protect your data. However, no method of online transfer is 100% secure.</p>
+
+    <h2>6. Your Rights</h2>
+    <ul>
+        <li>Request access to your data</li>
+        <li>Request correction or deletion</li>
+        <li>Opt out of promotional messages</li>
+    </ul>
+
+    <h2>7. Children's Privacy</h2>
+    <p>We do not knowingly collect data from children under 13.</p>
+
+    <h2>8. External Links</h2>
+    <p>Our website may contain links to third-party sites (e.g., Instagram, PhonePe). We are not responsible for their privacy policies.</p>
+
+    <h2>9. Policy Updates</h2>
+    <p>We may update this policy as needed. Updates will be posted on this page.</p>
+
+    <h2>10. Contact Us</h2>
+    <p><strong>Essentiora</strong><br>
+        B-353, Street No.19, Bhajanpura Main Market,<br>
+        North East Delhi – 110053<br>
+        📞 +91 63912 62802<br>
+        📧 anandshivi26@gmail.com
+    </p>
+</div>
+
+<footer>
+    &copy; <span id="year"></span> Essentiora. All rights reserved.
+</footer>
+
+<button id="backToTop">↑ Top</button>
+
+<script>
+    // Auto-update dates
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("lastUpdated").textContent = new Date().toLocaleDateString();
+
+    // Back to Top button
+    const btn = document.getElementById("backToTop");
+
+    window.addEventListener("scroll", () => {
+        btn.style.display = window.scrollY > 400 ? "block" : "none";
+    });
+
+    btn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+</script>
+
+</body>
+</html>

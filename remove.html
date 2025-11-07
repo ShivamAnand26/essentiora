@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaiswal Electronics & Furniture - Product Catalog</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+      /* SCOPED CSS: All styles are prefixed with .jaiswal-electronics-catalog */
+      .jaiswal-electronics-catalog {
+        font-family: 'Inter', sans-serif;
+        color: #222831;
+        line-height: 1.5;
+        padding: 1rem;
+      }
+
+      .jaiswal-electronics-catalog .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* Variables */
+      .jaiswal-electronics-catalog {
+        --primary-gradient: linear-gradient(90deg, #fbbf24 0%, #ffd34f 100%);
+        --primary-hover: linear-gradient(90deg, #ffce3d 0%, #ffe16a 100%);
+        --text-dark: #222831;
+        --text-light: #6b7280;
+        --text-medium: #4b5563;
+        --border-color: #e5e7eb;
+        --background: #ffffff;
+        --font-heading: 'Playfair Display', serif;
+        --font-body: 'Inter', sans-serif;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      }
+
+      /* Base Components */
+      .jaiswal-electronics-catalog .top-bar-controls {
+        background-color: var(--background);
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        margin-bottom: 2rem;
+      }
+
+      .jaiswal-electronics-catalog .mobile-top-bar {
+        display: none;
+      }
+
+      /* Search Bar */
+      .jaiswal-electronics-catalog .search-bar-container {
+        position: relative;
+        flex-grow: 1;
+      }
+
+      .jaiswal-electronics-catalog .search-bar-container input {
+        width: 100%;
+        padding: 0.6rem 1rem 0.6rem 2.3rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 500;
+      }
+
+      .jaiswal-electronics-catalog .search-bar-container .fa-search {
+        position: absolute;
+        top: 50%;
+        left: 0.9rem;
+        transform: translateY(-50%);
+        color: #9ca3af;
+      }
+
+      /* Filters - Desktop & Custom Select */
+      .jaiswal-electronics-catalog .desktop-filters-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .jaiswal-electronics-catalog .custom-select-wrapper {
+        position: relative;
+        width: 180px;
+        outline: none;
+      }
+
+      .jaiswal-electronics-catalog .custom-select-trigger {
+        background-color: #fff;
+        border: 1px solid var(--border-color);
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 500;
+        outline-offset: 2px;
+      }
+
+      .jaiswal-electronics-catalog .custom-select-trigger:focus-visible {
+        outline: 2px solid #fbbf24;
+      }
+
+      .jaiswal-electronics-catalog .custom-options {
+        position: absolute;
+        top: 105%;
+        left: 0;
+        width: 100%;
+        max-height: 200px;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        list-style: none;
+        padding: 0.5rem;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+        z-index: 99;
+      }
+
+      .jaiswal-electronics-catalog .custom-select-wrapper.open .custom-options {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .jaiswal-electronics-catalog .custom-option {
+        padding: 0.55rem 0.75rem;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        outline: none;
+      }
+
+      .jaiswal-electronics-catalog .custom-option:hover,
+      .jaiswal-electronics-catalog .custom-option:focus-visible {
+        background-color: #f3f4f6;
+      }
+
+      .jaiswal-electronics-catalog .custom-option.selected {
+        background-color: #fff7dc;
+        font-weight: 600;
+      }
+
+      /* Titles */
+      .jaiswal-electronics-catalog .section-title {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        position: relative;
+      }
+
+      .jaiswal-electronics-catalog .section-title::after {
+        content: "";
+        display: block;
+        width: 70px;
+        height: 4px;
+        background: #fbbf24;
+        margin-top: 0.5rem;
+        border-radius: 2px;
+      }
+
+      /* Filter Drawer (Mobile) */
+      .jaiswal-electronics-catalog .filter-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1100;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease;
+      }
+
+      body.filter-open .jaiswal-electronics-catalog .filter-overlay.is-open {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .jaiswal-electronics-catalog .filter-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 300px;
+        max-width: 80vw;
+        height: 100%;
+        background-color: #fff;
+        z-index: 1200;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .jaiswal-electronics-catalog .filter-drawer.is-open {
+        transform: translateX(0);
+      }
+
+      .jaiswal-electronics-catalog .filter-drawer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .jaiswal-electronics-catalog .filter-drawer-header .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-light);
+      }
+
+      .jaiswal-electronics-catalog .filter-drawer-body {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        overflow-y: auto;
+        flex-grow: 1;
+      }
+
+      .jaiswal-electronics-catalog .filter-drawer-body .custom-select-wrapper {
+        width: 100%;
+      }
+
+      .jaiswal-electronics-catalog .filter-drawer-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .jaiswal-electronics-catalog .apply-filters-btn {
+        width: 100%;
+        background: var(--primary-gradient);
+        border: none;
+        color: var(--text-dark);
+        padding: 0.75rem;
+        font-weight: 600;
+        font-size: 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      /* Product Grid and Card */
+      .jaiswal-electronics-catalog .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .jaiswal-electronics-catalog .product-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        animation: fadeIn 0.5s ease forwards;
+        transition: all 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .jaiswal-electronics-catalog .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+      }
+
+      .jaiswal-electronics-catalog .product-image-container {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .jaiswal-electronics-catalog .product-image-container::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+
+      .jaiswal-electronics-catalog .product-card:hover .product-image-container::after {
+        opacity: 1;
+      }
+
+      .jaiswal-electronics-catalog .product-image-container img {
+        width: 100%;
+        height: 230px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+
+      .jaiswal-electronics-catalog .product-card:hover .product-image-container img {
+        transform: scale(1.05);
+      }
+
+      .jaiswal-electronics-catalog .quick-view-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--primary-gradient);
+        color: var(--text-dark);
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 2;
+        font-size: 0.9rem;
+      }
+
+      .jaiswal-electronics-catalog .product-card:hover .quick-view-btn {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+
+      .jaiswal-electronics-catalog .quick-view-btn:hover {
+        background: var(--primary-hover);
+      }
+
+      .jaiswal-electronics-catalog .category-tag {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: #fff;
+        border: 1px solid #fbbf24;
+        color: #111;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.7rem;
+        border-radius: 12px;
+        z-index: 2;
+      }
+
+      .jaiswal-electronics-catalog .product-details {
+        padding: 1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+      }
+
+      .jaiswal-electronics-catalog .product-rating {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        margin-bottom: 0.5rem;
+      }
+
+      .jaiswal-electronics-catalog .product-rating i {
+        color: #fbbf24;
+        margin-right: 2px;
+      }
+
+      .jaiswal-electronics-catalog .product-name {
+        font-family: var(--font-heading);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.25rem;
+      }
+
+      .jaiswal-electronics-catalog .product-model {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        margin-bottom: 1rem;
+      }
+
+      .jaiswal-electronics-catalog .enquiry-btn {
+        background: var(--primary-gradient);
+        border: none;
+        color: #111;
+        padding: 0.55rem 0.75rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: auto;
+      }
+
+      .jaiswal-electronics-catalog .enquiry-btn:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+
+      /* Quick View Modal */
+      .jaiswal-electronics-catalog .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        padding: 1rem;
+      }
+
+      .jaiswal-electronics-catalog .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .jaiswal-electronics-catalog .modal-content {
+        background-color: #fff;
+        padding: 3rem 2rem 2rem 2rem;
+        border-radius: 12px;
+        max-width: 800px;
+        width: 90%;
+        position: relative;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transform: scale(0.95);
+        transition: transform 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .jaiswal-electronics-catalog .modal-overlay.active .modal-content {
+        transform: scale(1);
+      }
+
+      .jaiswal-electronics-catalog .modal-close-btn {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        background: #fff;
+        border: 2px solid #e5e7eb;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #222831;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        line-height: 1;
+        padding: 0;
+      }
+
+      .jaiswal-electronics-catalog .modal-close-btn:hover {
+        background: #f3f4f6;
+        border-color: #fbbf24;
+      }
+
+      .jaiswal-electronics-catalog .modal-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: center;
+        margin-top: 0;
+      }
+
+      .jaiswal-electronics-catalog .modal-body img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        border-radius: 8px;
+        max-height: 350px;
+      }
+
+      .jaiswal-electronics-catalog #modal-name {
+        font-family: var(--font-heading);
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .jaiswal-electronics-catalog #modal-model {
+        font-size: 1rem;
+        color: var(--text-light);
+        margin-bottom: 1rem;
+      }
+
+      .jaiswal-electronics-catalog #modal-description {
+        margin: 1rem 0;
+        color: var(--text-medium);
+        line-height: 1.6;
+      }
+
+      /* Media Queries */
+      @media (min-width: 769px) {
+        .jaiswal-electronics-catalog .top-bar-controls {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 1rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .jaiswal-electronics-catalog .mobile-top-bar {
+          display: flex !important;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .jaiswal-electronics-catalog .desktop-filters-group {
+          display: none;
+        }
+
+        .jaiswal-electronics-catalog .mobile-top-bar-btn {
+          border: none;
+          font-size: 0.8rem;
+          cursor: pointer;
+          padding: 0.6rem 0.8rem !important;
+          color: #111 !important;
+          border-radius: 6px !important;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        .jaiswal-electronics-catalog .mobile-top-bar-btn i {
+          color: #111 !important;
+          font-weight: 900 !important;
+        }
+
+        .jaiswal-electronics-catalog .search-bar-container {
+          max-height: 0;
+          overflow: hidden;
+          transition: max-height 0.3s ease-out, margin-top 0.3s ease-out;
+          margin-top: 0;
+        }
+
+        .jaiswal-electronics-catalog .search-bar-container.is-open {
+          max-height: 100px;
+          margin-top: 1rem;
+        }
+
+        .jaiswal-electronics-catalog .modal-overlay {
+          padding: 0 1rem;
+        }
+
+        .jaiswal-electronics-catalog .modal-content {
+          width: 100%;
+          max-width: 100%;
+          padding: 2.5rem 1rem 1rem 1rem;
+          max-height: 100vh;
+          border-radius: 12px;
+          margin: 0;
+        }
+
+        .jaiswal-electronics-catalog .modal-close-btn {
+          top: 0.4rem;
+          right: 0.4rem;
+          width: 32px;
+          height: 32px;
+          font-size: 1.2rem;
+          border-width: 2px;
+          background: #fbbf24 !important;
+          border-color: #fbbf24 !important;
+          color: #111 !important;
+          font-weight: bold;
+        }
+
+        .jaiswal-electronics-catalog .modal-body {
+          grid-template-columns: 1fr;
+          gap: 0.75rem;
+          margin-top: 0;
+        }
+
+        .jaiswal-electronics-catalog .modal-body img {
+          max-height: 180px;
+          width: auto;
+          margin: 0 auto;
+          display: block;
+        }
+
+        .jaiswal-electronics-catalog #modal-name {
+          font-size: 1.1rem;
+          line-height: 1.3;
+          margin-bottom: 0.3rem;
+        }
+
+        .jaiswal-electronics-catalog #modal-model {
+          font-size: 0.85rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .jaiswal-electronics-catalog .modal-details .product-rating {
+          font-size: 0.85rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .jaiswal-electronics-catalog #modal-description {
+          font-size: 0.85rem;
+          margin: 0.5rem 0;
+          line-height: 1.5;
+        }
+
+        .jaiswal-electronics-catalog .modal-details .enquiry-btn {
+          margin-top: 0.75rem !important;
+          padding: 0.5rem 0.75rem;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+
+
+    <div class="jaiswal-electronics-catalog">
+        <div class="page-container">
+            <header class="top-bar-controls">
+                <div class="mobile-top-bar">
+                    <button class="mobile-top-bar-btn" id="mobile-filter-toggle" aria-label="Open filters"><i class="fas fa-filter"></i></button>
+                    <button class="mobile-top-bar-btn" id="mobile-search-toggle" aria-label="Toggle search bar"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="search-bar-container" id="global-search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="global-search-input" placeholder="Search products..." />
+                </div>
+                <div class="desktop-filters-group" id="desktop-filters-group">
+                    <div class="custom-select-wrapper" data-type="category" role="combobox" aria-haspopup="listbox" aria-expanded="false"></div>
+                    <div class="custom-select-wrapper" data-type="sort" role="combobox" aria-haspopup="listbox" aria-expanded="false"></div>
+                </div>
+            </header>
+
+            <h2 class="section-title">Premium Collection</h2>
+            <main class="product-grid" id="product-grid"></main>
+        </div>
+    </div>
+
+    <div class="jaiswal-electronics-catalog">
+        <div class="filter-overlay" id="filter-overlay"></div>
+        <div class="filter-drawer" id="filter-drawer">
+            <div class="filter-drawer-header">
+                <span>Filters</span>
+                <button class="close-btn" id="filter-drawer-close">&times;</button>
+            </div>
+            <div class="filter-drawer-body" id="mobile-filters-body"></div>
+            <div class="filter-drawer-footer">
+                <button class="apply-filters-btn" id="apply-filters-btn">Show Results</button>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="quick-view-modal">
+            <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+                <button class="modal-close-btn" id="modal-close-btn" aria-label="Close modal">&times;</button>
+                <div class="modal-body">
+                    <img src="" alt="Product Image" id="modal-img">
+                    <div class="modal-details">
+                        <h2 id="modal-name">Product Name</h2>
+                        <p id="modal-model">Model</p>
+                        <div class="product-rating" id="modal-rating"></div>
+                        <p id="modal-description">Description</p>
+                        <button class="enquiry-btn" style="margin-top:1.5rem;">Price Enquiry</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+      /**
+       * @function initializeJaiswalCatalog
+       * Initializes the product data, filters, rendering, and event listeners
+       * for the Jaiswal Furniture product catalog.
+       */
+      function initializeJaiswalCatalog() {
+        // --- ELEMENT REFERENCES ---
+        const productGrid = document.getElementById("product-grid");
+        const searchInput = document.getElementById("global-search-input");
+        const desktopFiltersGroup = document.getElementById("desktop-filters-group");
+        const mobileFilterToggle = document.getElementById("mobile-filter-toggle");
+        const mobileSearchToggle = document.getElementById("mobile-search-toggle");
+        const searchBarContainer = document.getElementById("global-search-container");
+        const filterDrawer = document.getElementById("filter-drawer");
+        const filterOverlay = document.getElementById("filter-overlay");
+        const filterDrawerClose = document.getElementById("filter-drawer-close");
+        const mobileFiltersBody = document.getElementById("mobile-filters-body");
+        const applyFiltersBtn = document.getElementById("apply-filters-btn");
+        const quickViewModal = document.getElementById("quick-view-modal");
+        const modalCloseBtn = quickViewModal ? quickViewModal.querySelector(".modal-close-btn") : null;
+
+        if (!productGrid || !searchInput || !desktopFiltersGroup || !quickViewModal) {
+          console.warn("Jaiswal Catalog: Initialization skipped due to missing critical DOM elements.");
+          return;
+        }
+
+        // --- CENTRALIZED DATA STRUCTURES ---
+        const allProducts = [
+          // NEWLY ADDED ITEMS from your instruction
+          { category: "wardrobe", name: "Vibrant Red Steel Wardrobe", model: "FSA-2D-P4", rating: 4, image: "al3.jpg", description: "A sleek, two-door steel wardrobe in a vibrant red finish. Features a modern handle and secure locking mechanism for your belongings." },
+          { category: "wardrobe", name: "Modern Steel Almirah (Bright Red)", model: "FSA-2D-P5", rating: 4, image: "al5.jpg", description: "This bright red steel almirah offers a clean, contemporary look with its minimalist design and durable construction. Ideal for any room." },
+          { category: "wardrobe", name: "Steel Almirah with Mirror Panel", model: "FSA-2D-M2", rating: 4, image: "al4.jpg", description: "A practical and stylish steel almirah in red, featuring a convenient mirror panel on one door. A perfect blend of function and design." },
+          { category: "bed", name: "Grand Upholstered Bed (Regal Gold)", model: "FBD-Q-L4", rating: 5, image: "al12.jpg", description: "Feel like royalty with this grand upholstered bed. It boasts a regal golden frame and a high, tufted headboard for ultimate comfort and style." },
+
+          // LATEST BATCH
+          { category: "cabinet", name: "Modern Crockery Cabinet (Light Oak)", model: "FKC-4D-LO1", rating: 4, image: "al10.jpg", description: "A stylish and functional crockery cabinet in a light oak finish, featuring glass-paneled doors, multiple shelves, and drawers for versatile kitchen storage." },
+          { category: "wardrobe", name: "Digital Print Steel Almirah (Floral Vase)", model: "FSA-2D-D1", rating: 5, image: "al11.jpg", description: "Make a statement with this unique steel almirah featuring a high-resolution digital floral vase print. Combines artistic design with durable storage." },
+          { category: "wardrobe", name: "Classic Steel Almirah (Magenta)", model: "FSA-2D-P3", rating: 4, image: "al13.jpg", description: "A solid two-door steel almirah in a striking magenta finish. Provides secure and spacious storage with a pop of vibrant color." },
+          
+          // FIRST BATCH
+          { category: "wardrobe", name: "Compact Steel Almirah with Mirror", model: "FSA-2D-M1", rating: 4, image: "al1.jpg", description: "Durable and compact red steel almirah featuring a full-length mirror, secure lock, and a sleek design perfect for modern bedrooms." },
+          { category: "wardrobe", name: "Classic Steel Almirah (Crimson Red)", model: "FSA-2D-P2", rating: 4, image: "al2.jpg", description: "A robust two-door steel almirah in a vibrant crimson red finish. Offers ample storage space with a timeless and sturdy build." },
+          { category: "bed", name: "Luxury Upholstered Bed (Golden Tuft)", model: "FBD-Q-L3", rating: 5, image: "al4 (2).jpg", description: "Experience luxury with this stunning bed, featuring a golden frame and a lavish tufted headboard with crystal-like buttons and mirror accents." },
+          { category: "bed", name: "Minimalist Dual-Tone Bed", model: "FBD-Q-M4", rating: 4, image: "al6.jpg", description: "A chic and minimalist bed designed with a clean dual-tone white and dark wood finish. The headboard features subtle decorative carving for a touch of elegance." },
+          { category: "bed", name: "Designer Bed with Quilted Headboard", model: "FBD-Q-D2", rating: 4, image: "al7.jpg", description: "This stylish bed features a dark wood frame, a brown quilted leatherette headboard, and elegant white floral pattern accents on the footboard." },
+          { category: "bed", name: "Modern Wooden Bed with Storage Headboard", model: "FBD-Q-S1", rating: 5, image: "al8.jpg", description: "A contemporary wooden bed featuring a unique cushioned headboard with built-in shelving for convenient storage. Finished in a warm, natural tone." },
+          { category: "wardrobe", name: "Three-Door Wooden Wardrobe (Dual Finish)", model: "FWW-3D-M1", rating: 5, image: "al9.jpg", description: "Elegant three-door wooden wardrobe combining a rich dark wood grain with a light textured finish. Includes a central mirror and two drawers." },
+          
+          // ORIGINAL ITEMS
+          { category: "wardrobe", name: "Three-Door Designer Wardrobe (Walnut/Cream)", model: "FWD-3D-D1", rating: 5, image: "jaiswal/a34.png", description: "A stylish three-door wardrobe featuring contrasting high-gloss walnut and cream panels, ample hanging space, and dual lower drawers for accessories." },
+          { category: "wardrobe", name: "Four-Door Contemporary Wardrobe (Black Hex)", model: "FWD-4D-H1", rating: 5, image: "jaiswal/af1.png", description: "This premium four-door wardrobe features striking black high-gloss finish with a modern golden hexagonal geometric pattern. Excellent storage for large spaces." },
+          { category: "wardrobe", name: "Two-Door Compact Wardrobe (White Geometric)", model: "FWD-2D-G2", rating: 4, image: "jaiswal/af2.png", description: "A space-saving two-door wardrobe featuring a clean white finish with subtle light gray geometric detailing and a natural wood frame border." },
+          { category: "wardrobe", name: "Two-Door Premium Wardrobe (Glossy Wood)", model: "FWD-2D-P3", rating: 5, image: "jaiswal/af3.png", description: "A luxury two-door wardrobe with a high-gloss, deep wood grain finish. Features a robust build and a sophisticated, contemporary aesthetic." },
+          { category: "wardrobe", name: "Three-Door Wardrobe (Dual Tone Modular)", model: "FWD-3D-M4", rating: 4, image: "jaiswal/af4.png", description: "A functional three-door modular wardrobe combining dark wood texture with white high-gloss panels and geometric door divisions for modern flair." }
+        ];
+
+        // --- CENTRALIZED FILTER OPTIONS ---
+        const categoryDisplayNames = {
+          "all": "All Categories",
+          "wardrobe": "Wardrobes",
+          "bed": "Beds",
+          "cabinet": "Cabinets"
+        };
+
+        const sortDisplayNames = {
+          "featured": "Featured",
+          "name-asc": "Name (A-Z)",
+          "name-desc": "Name (Z-A)",
+          "rating-desc": "Highest Rated"
+        };
+
+        const filterOptions = {
+          category: { display: categoryDisplayNames, default: "all" },
+          sort: { display: sortDisplayNames, default: "featured" }
+        };
+
+        let filters = {
+          category: filterOptions.category.default,
+          sort: filterOptions.sort.default
+        };
+        let lastFocusedElement;
+
+        // --- UTILITY FUNCTIONS ---
+        const debounce = (f, d) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f.apply(this, a), d) } };
+        const generateStars = r => { let s = ""; for (let i = 0; i < 5; i++)s += `<i class="${i < Math.floor(r) ? "fas" : "far"} fa-star"></i>`; return s };
+        const showLoadingState = () => { productGrid.innerHTML = Array(12).fill(`<div style="background:#fff;border-radius:12px;overflow:hidden;opacity:0;animation:fadeIn 0.5s ease forwards;"><div style="height:230px;background-color:#e5e7eb;"></div><div style="padding:1rem 1.25rem;"><div style="height:1rem;border-radius:4px;background-color:#e5e7eb;width:40%;"></div><div style="height:1rem;margin-top:0.5rem;border-radius:4px;background-color:#e5e7eb;width:80%;"></div></div></div>`).join(''); };
+
+        // --- PRICE ENQUIRY HANDLER ---
+        function handlePriceEnquiry(productName) {
+          const encodedProductName = encodeURIComponent(productName);
+          const fullUrl = `price-form.html?product=${encodedProductName}`;
+          window.location.href = fullUrl;
+        }
+
+        // --- MAIN RENDER FUNCTION ---
+        const render = () => {
+          showLoadingState();
+          setTimeout(() => {
+            const search = searchInput.value.toLowerCase();
+            let filtered = allProducts.filter(p => {
+              const matchesCategory = filters.category === "all" || p.category === filters.category;
+              const matchesSearch = p.name.toLowerCase().includes(search) || p.model.toLowerCase().includes(search) || p.description.toLowerCase().includes(search);
+              return matchesCategory && matchesSearch;
+            });
+
+            // Apply Sorting
+            if (filters.sort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
+            else if (filters.sort === "name-desc") filtered.sort((a, b) => b.name.localeCompare(a.name));
+            else if (filters.sort === "rating-desc") filtered.sort((a, b) => b.rating - a.rating);
+
+            // Render the grid
+            productGrid.innerHTML = (filtered.length === 0)
+              ? `<p style="grid-column: 1 / -1; text-align: center; color: var(--text-light);">No products found matching your criteria.</p>`
+              : filtered.map((p, i) => {
+                const tagText = categoryDisplayNames[p.category] || p.category.charAt(0).toUpperCase() + p.category.slice(1);
+
+                return `
+                                <div class="product-card" data-model="${p.model}" style="animation-delay:${i * 0.05}s;">
+                                    <div class="product-image-container">
+                                        <img 
+                                            src="${p.image}" 
+                                            alt="${p.name}" 
+                                            loading="lazy"
+                                            onerror="this.onerror=null;this.src='jaiswal/placeholder.png';this.style.objectFit='contain';" 
+                                        >
+                                        <span class="category-tag">${tagText}</span>
+                                        <button class="quick-view-btn">Quick View</button>
+                                    </div>
+                                    <div class="product-details">
+                                        <div class="product-rating">${generateStars(p.rating)} <span>(${p.rating.toFixed(1)})</span></div>
+                                        <h3 class="product-name">${p.name}</h3>
+                                        <p class="product-model">Model: ${p.model}</p>
+                                        <button class="enquiry-btn">Price Enquiry</button>
+                                    </div>
+                                </div>`
+              }).join("");
+          }, 300);
+        };
+        const debouncedRender = debounce(render, 300);
+
+        // --- FILTER RENDERING & ATTACHMENT FUNCTIONS ---
+        function renderCustomSelect(type, container) {
+          const data = filterOptions[type];
+          if (!data) return;
+
+          const optionsHTML = Object.entries(data.display)
+            .map(([value, text]) =>
+              `<li class="custom-option${value === filters[type] ? ' selected' : ''}" data-value="${value}" role="option" aria-selected="${value === filters[type] ? 'true' : 'false'}" tabindex="-1">${text}</li>`
+            ).join('');
+
+          container.innerHTML = `
+                <div class="custom-select-trigger" tabindex="0" id="${type}-trigger">
+                    <span data-selected-display>${data.display[filters[type]]}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <ul class="custom-options" role="listbox" id="${type}-options" aria-labelledby="${type}-trigger">${optionsHTML}</ul>
+            `;
+          container.setAttribute('aria-activedescendant', `${type}-option-${filters[type]}`);
+        }
+
+        function handleOptionClick(wrapper, option) {
+          const type = wrapper.dataset.type;
+          const value = option.dataset.value;
+
+          filters[type] = value;
+
+          document.querySelectorAll(`[data-type="${type}"]`).forEach(w => {
+            w.querySelector("[data-selected-display]").textContent = option.textContent;
+            w.querySelectorAll(".custom-option").forEach(opt => {
+              opt.classList.remove("selected");
+              opt.setAttribute('aria-selected', 'false');
+            });
+            const selectedOption = w.querySelector(`.custom-option[data-value="${value}"]`);
+            if (selectedOption) {
+              selectedOption.classList.add("selected");
+              selectedOption.setAttribute('aria-selected', 'true');
+            }
+            w.classList.remove("open");
+            w.setAttribute('aria-expanded', 'false');
+          });
+
+          if (wrapper.closest('#desktop-filters-group')) {
+            render();
+          }
+        }
+
+        function attachFilterListeners() {
+          const allSelectWrappers = document.querySelectorAll(".custom-select-wrapper");
+          allSelectWrappers.forEach((wrapper) => {
+            const trigger = wrapper.querySelector(".custom-select-trigger");
+            const options = wrapper.querySelectorAll(".custom-option");
+
+            trigger.addEventListener("click", () => {
+              const wasOpen = wrapper.classList.contains("open");
+              allSelectWrappers.forEach((w) => {
+                w.classList.remove("open");
+                w.setAttribute('aria-expanded', 'false');
+              });
+
+              if (!wasOpen) {
+                wrapper.classList.add("open");
+                wrapper.setAttribute('aria-expanded', 'true');
+              }
+            });
+
+            options.forEach((option) => {
+              option.addEventListener("click", () => handleOptionClick(wrapper, option));
+              option.addEventListener("keydown", (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleOptionClick(wrapper, option);
+                  trigger.focus();
+                }
+              });
+            });
+          });
+        }
+
+        function initializeFilters() {
+          if (desktopFiltersGroup) {
+            renderCustomSelect("category", desktopFiltersGroup.querySelector('[data-type="category"]'));
+            renderCustomSelect("sort", desktopFiltersGroup.querySelector('[data-type="sort"]'));
+
+            if (mobileFiltersBody) {
+              mobileFiltersBody.innerHTML = desktopFiltersGroup.innerHTML;
+            }
+          }
+
+          attachFilterListeners();
+        }
+
+        // --- MODAL HANDLERS ---
+        function openModal(modelId) {
+          const product = allProducts.find(p => p.model === modelId);
+          if (!product) return;
+          
+          lastFocusedElement = document.activeElement;
+          const modalImg = quickViewModal.querySelector("#modal-img");
+          modalImg.src = product.image;
+          modalImg.alt = product.name;
+          quickViewModal.querySelector("#modal-name").textContent = product.name;
+          quickViewModal.querySelector("#modal-model").textContent = `Model: ${product.model}`;
+          quickViewModal.querySelector("#modal-rating").innerHTML = `${generateStars(product.rating)} <span>(${product.rating.toFixed(1)})</span>`;
+          quickViewModal.querySelector("#modal-description").textContent = product.description;
+          
+          // Add price enquiry handler to modal button
+          const modalEnquiryBtn = quickViewModal.querySelector(".enquiry-btn");
+          if (modalEnquiryBtn) {
+            modalEnquiryBtn.onclick = () => handlePriceEnquiry(product.name);
+          }
+          
+          quickViewModal.classList.add("active");
+          modalCloseBtn.focus();
+        }
+
+        function closeModal() {
+          quickViewModal.classList.remove("active");
+          if (lastFocusedElement) lastFocusedElement.focus();
+        }
+
+        // --- EVENT LISTENERS ---
+
+        if (mobileSearchToggle && searchBarContainer) {
+          mobileSearchToggle.addEventListener('click', () => {
+            searchBarContainer.classList.toggle('is-open');
+            if (searchBarContainer.classList.contains('is-open')) searchInput.focus();
+          });
+        }
+
+        searchInput.addEventListener("input", debouncedRender);
+
+        if (mobileFilterToggle) {
+          mobileFilterToggle.addEventListener('click', () => {
+            initializeFilters();
+            filterDrawer.classList.add('is-open');
+            filterOverlay.classList.add('is-open');
+            document.body.classList.add('filter-open');
+          });
+        }
+
+        if (filterDrawerClose) filterDrawerClose.addEventListener('click', () => {
+          filterDrawer.classList.remove('is-open');
+          filterOverlay.classList.remove('is-open');
+          document.body.classList.remove('filter-open');
+        });
+
+        if (filterOverlay) filterOverlay.addEventListener('click', () => {
+          filterDrawer.classList.remove('is-open');
+          filterOverlay.classList.remove('is-open');
+          document.body.classList.remove('filter-open');
+        });
+
+        if (applyFiltersBtn) {
+          applyFiltersBtn.addEventListener('click', () => {
+            initializeFilters();
+            render();
+            filterDrawer.classList.remove('is-open');
+            filterOverlay.classList.remove('is-open');
+            document.body.classList.remove('filter-open');
+          });
+        }
+
+        window.addEventListener("click", (e) => {
+          if (!e.target.closest(".custom-select-wrapper")) {
+            document.querySelectorAll(".custom-select-wrapper").forEach((w) => {
+              w.classList.remove("open");
+              w.setAttribute('aria-expanded', 'false');
+            });
+          }
+        });
+
+        // Product Grid Click Handler
+        productGrid.addEventListener("click", (e) => {
+          const quickViewBtn = e.target.closest(".quick-view-btn");
+          if (quickViewBtn) {
+            openModal(quickViewBtn.closest(".product-card").dataset.model);
+            return;
+          }
+          
+          const enquiryBtn = e.target.closest(".enquiry-btn");
+          if (enquiryBtn) {
+            const productCard = enquiryBtn.closest(".product-card");
+            const product = allProducts.find(p => p.model === productCard.dataset.model);
+            if (product) handlePriceEnquiry(product.name);
+          }
+        });
+
+        // Modal Event Listeners
+        if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
+        if (quickViewModal) quickViewModal.addEventListener("click", (e) => {
+          if (e.target === quickViewModal) closeModal();
+        });
+
+        // Escape Key Handler (for both modal and drawer)
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (quickViewModal.classList.contains("active")) {
+              e.preventDefault();
+              closeModal();
+            } else if (filterDrawer.classList.contains('is-open')) {
+              e.preventDefault();
+              filterDrawer.classList.remove('is-open');
+              filterOverlay.classList.remove('is-open');
+              document.body.classList.remove('filter-open');
+            }
+          }
+        });
+
+        // --- INITIALIZATION CALLS ---
+        initializeFilters();
+        render();
+      }
+
+      // Call the function when the entire page content is loaded
+      document.addEventListener("DOMContentLoaded", initializeJaiswalCatalog);
+    </script>
+</body>
+</html>

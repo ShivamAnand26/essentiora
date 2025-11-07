@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #552121;
+            color: #fff;
+            padding: 30px;
+        }
+
+        .cart-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            color: #2d0a06;
+        }
+
+        h1 {
+            color: #2d0a06;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #B28C42;
+            padding-bottom: 10px;
+        }
+
+        /* --- Cart Item Layout --- */
+        .cart-item {
+            display: grid;
+            grid-template-columns: 80px 1fr auto; /* Image | Details | Actions */
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+            gap: 20px;
+        }
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #B28C42;
+        }
+
+        .item-details {
+            flex-grow: 1;
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d0a06;
+            margin-bottom: 5px;
+        }
+        
+        .item-desc {
+            font-size: 12px; 
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* --- Quantity and Price Action Area --- */
+        .item-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .item-actions select {
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            min-width: 70px;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #de2a2a; /* Error/Delete color */
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 5px 0;
+        }
+        .remove-btn:hover {
+            color: #b30000;
+        }
+
+        .item-price-line {
+            font-weight: 700;
+            color: #2d0a06;
+        }
+        
+        /* --- Summary Section --- */
+        .cart-summary {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .summary-line strong {
+            font-size: 18px;
+        }
+        .summary-total strong {
+            font-size: 24px;
+            color: #B28C42;
+        }
+
+        /* --- Coupon Section --- */
+        .coupon-section {
+            background-color: #f7f7f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .coupon-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .coupon-input-group input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            text-transform: uppercase;
+        }
+
+        .coupon-input-group button {
+            background-color: #B28C42;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .coupon-input-group button:hover {
+            background-color: #a07d3b;
+        }
+        
+        .coupon-message {
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        #checkout-btn {
+            background: linear-gradient(135deg, #2e9e7b 0%, #4CAF50 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        #checkout-btn:hover {
+            background: linear-gradient(135deg, #4CAF50 0%, #2e9e7b 100%);
+        }
+
+        .empty-cart {
+            text-align: center;
+            font-size: 18px;
+            color: #888;
+            padding: 50px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .cart-container { padding: 15px; }
+            .cart-item { 
+                grid-template-columns: 80px 1fr; /* Stack actions below details */
+                grid-template-areas:
+                    "image details"
+                    "actions actions";
+            }
+            .item-image { grid-area: image; }
+            .item-details { grid-area: details; }
+            .item-actions { 
+                grid-area: actions;
+                flex-direction: row; 
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+            }
+            .coupon-input-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cart-container">
+    <h1>Your Shopping Cart 🛒</h1>
+    <div id="cartItems">
+        <p class="empty-cart" id="emptyMessage">Your cart is empty. Start shopping now! <a href="index.html">Go to store</a></p>
+    </div>
+
+    <div class="cart-summary" id="cartSummary" style="display: none;">
+        
+        <div class="coupon-section">
+            <p style="font-weight: 700; margin-bottom: 10px; color: #2d0a06;">Apply Coupon Code</p>
+            <div class="coupon-input-group">
+                <input type="text" id="couponInput" placeholder="Enter coupon code" maxlength="10">
+                <button onclick="applyCoupon()">APPLY</button>
+            </div>
+            <p class="coupon-message" id="couponMessage" style="color: #4CAF50;">&nbsp;</p>
+        </div>
+        
+        <h2>Order Summary</h2>
+        <div class="summary-line">
+            <span>Subtotal:</span>
+            <span><span id="subTotal">₹0</span></span>
+        </div>
+        <div class="summary-line">
+            <span style="color: #2e9e7b;">Discount: (<span id="couponCodeDisplay">No Coupon</span>)</span>
+            <span style="color: #2e9e7b;">-<span id="couponDiscount">₹0</span></span>
+        </div>
+        <div class="summary-line summary-total">
+            <strong>Total Amount Payable:</strong>
+            <strong><span id="cartTotal">₹0</span></strong>
+        </div>
+        <button id="checkout-btn" onclick="simulateOrderPlacement()">Place Order</button>
+    </div>
+</div>
+
+<script>
+    const CART_KEY = 'shoppingCart';
+    const ORDER_PLACED_KEY = 'orderStatus';
+    const COUPON_STORAGE_KEY = 'appliedCoupon';
+
+    // --- COUPON DATABASE ---
+    const VALID_COUPONS = {
+        'SAVE10': { percentage: 0.10, name: '10% OFF' }, 
+        'FLAT200': { amount: 200, name: '₹200 OFF' },
+        'FREESHIP': { shipping: 'Free Shipping', name: 'Free Shipping' } // Example Free Shipping coupon
+    };
+
+    // --- DOM Elements ---
+    const cartItemsContainer = document.getElementById('cartItems');
+    const cartSummary = document.getElementById('cartSummary');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const subTotalSpan = document.getElementById('subTotal');
+    const couponDiscountSpan = document.getElementById('couponDiscount');
+    const cartTotalSpan = document.getElementById('cartTotal');
+    const couponInput = document.getElementById('couponInput');
+    const couponMessage = document.getElementById('couponMessage');
+    const couponCodeDisplay = document.getElementById('couponCodeDisplay');
+
+    // --- UTILITY FUNCTIONS ---
+
+    function getCart() {
+        try {
+            const cart = JSON.parse(localStorage.getItem(CART_KEY));
+            return Array.isArray(cart) ? cart : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveCart(cart) {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        // Dispatches event to notify index.html if it's open
+        window.dispatchEvent(new Event('cartUpdated')); 
+    }
+
+    function getAppliedCoupon() {
+        try {
+            return JSON.parse(sessionStorage.getItem(COUPON_STORAGE_KEY));
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveAppliedCoupon(couponData) {
+        sessionStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify(couponData));
+    }
+
+    function removeAppliedCoupon() {
+        sessionStorage.removeItem(COUPON_STORAGE_KEY);
+    }
+
+    // --- CORE CART ACTIONS ---
+
+    function applyCoupon() {
+        const cart = getCart();
+        const code = couponInput.value.toUpperCase().trim();
+        let message = "Invalid coupon code. Please try again.";
+        let color = '#de2a2a'; // Error color
+        
+        removeAppliedCoupon(); // Clear old coupon first
+
+        if (cart.length === 0) {
+            message = "Add items to your cart before applying a coupon.";
+            color = '#de2a2a';
+        } else if (VALID_COUPONS[code]) {
+            const couponData = { code: code, ...VALID_COUPONS[code] };
+            saveAppliedCoupon(couponData);
+            message = `Success! Coupon "${code}" Applied.`;
+            color = '#2e9e7b'; // Success color
+        } else {
+            // No action needed, message and color are already set to error
+        }
+
+        couponMessage.textContent = message;
+        renderCart(); // Recalculate totals
+    }
+
+    /**
+     * Updates the quantity of a specific item in the cart.
+     * @param {string} productId - The ID of the product to update.
+     * @param {number} newQuantity - The new quantity.
+     */
+    function updateQuantity(productId, newQuantity) {
+        let cart = getCart();
+        const index = cart.findIndex(item => item.id === productId);
+
+        if (index > -1) {
+            cart[index].quantity = parseInt(newQuantity);
+            saveCart(cart); // Save cart and trigger update
+            renderCart(); // Re-render this page
+        }
+    }
+
+    /**
+     * Deletes a specific item from the cart.
+     * @param {string} productId - The ID of the product to delete.
+     */
+    function deleteProduct(productId) {
+        let cart = getCart();
+        const updatedCart = cart.filter(item => item.id !== productId);
+
+        if (updatedCart.length === cart.length) {
+            console.error("Product not found in cart.");
+            return;
+        }
+        
+        saveCart(updatedCart); // Save updated cart and trigger update
+        renderCart(); // Re-render this page
+    }
+
+    /**
+     * Calculates the totals and renders the cart display.
+     */
+    function renderCart() {
+        const cart = getCart();
+        const appliedCoupon = getAppliedCoupon();
+        cartItemsContainer.innerHTML = '';
+        let subtotal = 0;
+
+        if (cart.length === 0) {
+            emptyMessage.style.display = 'block';
+            cartSummary.style.display = 'none';
+            removeAppliedCoupon();
+            couponMessage.textContent = '';
+            return;
+        }
+
+        emptyMessage.style.display = 'none';
+        
+        // --- Render Cart Items ---
+        cart.forEach(item => {
+            const itemSubtotal = item.price * item.quantity;
+            subtotal += itemSubtotal;
+
+            const quantityOptions = Array.from({length: 10}, (_, i) => i + 1)
+                .map(qty => `<option value="${qty}" ${qty === item.quantity ? 'selected' : ''}>${qty}</option>`)
+                .join('');
+            
+            const itemHTML = `
+                <div class="cart-item">
+                    <img src="${item.image}" alt="${item.name}" class="item-image">
+                    <div class="item-details">
+                        <p class="item-name">${item.name}</p>
+                        <p class="item-desc">${item.desc}</p>
+                        <p class="item-price-line">Price: ₹${item.price.toFixed(2)}</p>
+                    </div>
+                    <div class="item-actions">
+                        <select onchange="updateQuantity('${item.id}', this.value)" aria-label="Quantity">
+                            ${quantityOptions}
+                        </select>
+                        <p class="item-subtotal">Item Total: ₹${itemSubtotal.toFixed(2)}</p>
+                        <button class="remove-btn" onclick="deleteProduct('${item.id}')">Delete</button>
+                    </div>
+                </div>
+            `;
+            cartItemsContainer.innerHTML += itemHTML;
+        });
+
+        // --- Discount Calculation ---
+        let discountAmount = 0;
+        let couponDisplayName = 'No Coupon';
+
+        if (appliedCoupon) {
+            couponDisplayName = appliedCoupon.code;
+            if (appliedCoupon.percentage) {
+                discountAmount = subtotal * appliedCoupon.percentage;
+            } else if (appliedCoupon.amount) {
+                discountAmount = appliedCoupon.amount;
+            }
+            // Logic for free shipping (not reflected in discount, but shown in summary)
+            if (appliedCoupon.shipping) {
+                 couponDisplayName += ` (${appliedCoupon.shipping})`;
+            }
+        }
+        
+        const totalPayable = subtotal - discountAmount;
+        
+        // --- Render Summary ---
+        subTotalSpan.textContent = subtotal.toFixed(2);
+        couponDiscountSpan.textContent = discountAmount.toFixed(2);
+        cartTotalSpan.textContent = totalPayable.toFixed(2);
+        couponCodeDisplay.textContent = couponDisplayName;
+        cartSummary.style.display = 'block';
+    }
+
+    /**
+     * Simulates placing an order and clears the cart and coupon.
+     */
+    function simulateOrderPlacement() {
+        if (getCart().length === 0) {
+            alert("Your cart is empty!");
+            return;
+        }
+
+        // Clear persistence data
+        localStorage.removeItem(CART_KEY);
+        removeAppliedCoupon();
+        
+        // Set the order placed flag for index.html
+        localStorage.setItem(ORDER_PLACED_KEY, Date.now()); 
+
+        alert("Order placed successfully! Your cart has been emptied.");
+        
+        // Re-render to show empty cart
+        renderCart();
+
+        // Optional: Redirect back to the home page after a delay
+        setTimeout(() => {
+            window.location.href = 'index.html';
+        }, 1000);
+    }
+
+    // --- EVENT LISTENERS ---
+
+    // 1. For instant updates from index.html (when a product is added)
+    window.addEventListener('storage', (e) => {
+        if (e.key === CART_KEY) {
+            renderCart();
+        }
+    });
+
+    window.addEventListener('cartUpdated', renderCart);
+
+    // 2. Load cart on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        renderCart();
+        couponInput.value = getAppliedCoupon() ? getAppliedCoupon().code : '';
+        couponMessage.textContent = getAppliedCoupon() ? `Coupon "${getAppliedCoupon().code}" applied.` : '';
+        couponMessage.style.color = getAppliedCoupon() ? '#2e9e7b' : 'transparent';
+    });
+</script>
+</body>
+</html>
